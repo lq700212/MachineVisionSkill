@@ -131,7 +131,7 @@ def add_dim_v(slide, x, label, top, bottom, *,
               top_edge='top', bottom_edge='top',
               ext_dir='right', ext_len=0.35, ext_gap=0.03,
               tick=0.10, text_side='auto', text_gap=0.08,
-              box_w=0.90, box_h=0.30,
+              box_w=0.90, box_h=0.30, text_cy=None,
               font_size=10, bold=True, font_name=DEFAULT_FONT,
               color=None, line_w=0.75):
     """画一条竖直尺寸标注：竖线 + 两端刻度 + 尺寸界线 + 居中文字。
@@ -154,6 +154,9 @@ def add_dim_v(slide, x, label, top, bottom, *,
         刻度横线半长（英寸），默认 0.10（全长 0.20，满足 C8 的 >0.12 判据）。
     text_side : {'auto', 'left', 'right'}
         文字在标注线左侧还是右侧；auto = 界线的反方向。
+    text_cy : float, optional
+        文字中心 y（英寸）。默认居中于两端之间；同一侧有两条平行标注时
+        用它把文字上下错开，避免两段文字在相近高度互相压字。
 
     Returns
     -------
@@ -199,7 +202,7 @@ def add_dim_v(slide, x, label, top, bottom, *,
     side = text_side
     if side == 'auto':
         side = 'right' if ext_dir == 'left' else 'left'
-    mid_y = (y_top + y_bot) / 2.0
+    mid_y = text_cy if text_cy is not None else (y_top + y_bot) / 2.0
     if side == 'left':
         left = x - text_gap - box_w
         align = PP_ALIGN.RIGHT

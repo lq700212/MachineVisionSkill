@@ -1,5 +1,31 @@
 # 视觉选型测试 - 变更记录
 
+## [v1.1.8]（2026-12-05）
+### 新增：2D 硬件选型页示意图归属契约（被测 skill v1.19.2）
+
+- **背景**：该页示意图内嵌在工作区母版 pptx 里，改 skill 代码不生效，换工作区
+  又跟着模板走（客户看到旧黄块样式）。
+- **新增 2 条**（全量 **281 → 283**，`test_ppt_scene_contract.py`）：
+  - `test_hardware_page_redrawn_by_scene`：`_fill_hardware_page` 必须删除母版
+    示意图形状并用 `Scene` 重绘（camera/lens_vec/ring_light/fov_cone）；
+  - `test_wd_dim_text_cy_supported`：`add_dim_v` 必须保留 `text_cy`，两条平行
+    WD 标注才能错开文字。
+- **验证**：全量 **283/283 通过**（0 失败 0 错误 0 跳过，37.0s）。
+
+## [v1.1.7]（2026-12-05）
+### 新增：系统方案镜头方向契约（被测 skill v1.19.1）
+
+- **背景**：2D 系统方案页产品图镜头按"前端朝左"统一旋转 270°，但定焦镜头图
+  实际前端朝右，交付后整支镜头倒立（客户退回）。修复改矢量绘制后，本套件锁死
+  不得回退产品图路径。
+- **新增 4 条**（全量 **277 → 281**，`test_ppt_scene_contract.py`）：
+  - `test_lens_vec_front_is_bottom`：`front` 压圈必须落在镜头视觉下端；
+  - `test_lens_vec_matches_reported_bottom`：返回的 `bottom` 与 `front` 底面一致；
+  - `test_no_picture_lens_path`：`ppt_scene.py` / `two_d_ppt.py` 不得再出现
+    `lens_pic` 或 PIL 产品图依赖；
+  - `test_camera_window_geometry`：3D 光窗 top/height 不漂移。
+- **验证**：全量 **281/281 通过**（0 失败 0 错误 0 跳过，23.4s）。
+
 ## [v1.1.6]（2026-11-27）
 ### 新增：方案输出目录契约（被测 skill v1.17.0）
 

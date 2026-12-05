@@ -61,6 +61,10 @@ vision_proposal_generator.py  主流程编排：需求校验→选型→库保�
 ├── generate_ppt.py           模板数据替换（触发词规则；WD显示优先wd_spec）
 ├── ppt_layout.py             **PPT 骨架与版式唯一入口**：Deck 构件库 + STANDARD_PAGES/SECTIONS
 │                             + run_quality_check/export_preview/discover_template（2D/3D 共用）
+├── ppt_diagram.py            **尺寸标注唯一入口**：add_dim_v/add_wd_dim/self_check；
+│                             端点直接读实体边界，WD 强制"光学件底面→检测面"
+├── ppt_scene.py              **系统方案示意图元件库**（2D/3D 共用）：Scene 统一画框/相机/
+│                             光窗/矢量镜头/环光/支架/传送带/机器人/光锥/引线，生成器只排位置
 ├── two_d_ppt.py              2D 客户版 12 页生成器（骨架生成 + 母版硬件页替换；
 │                             自动补选型；scene/precision_chain 可配置）
 ├── three_d_ppt.py            3D 客户版 12 页生成器（骨架生成；自动补选型；
@@ -193,3 +197,5 @@ config/                      hardware_database.json 等数据文件
 | 弱模型无参数运行只看到"至少给 --config"不知下一步 | 报错只说缺什么，不说怎么给 | 补完整命令示例（含相对路径写法） |
 | PowerShell 中文乱码被误认为脚本报错 | Windows 控制台编码与 UTF-8 输出不一致 | SKILL.md 注意事项：只看退出码与 `FAIL=` 数字，不因乱码改脚本/config |
 | 弱模型可能改 skill 脚本"修 bug" | 只有"禁止在工作区写脚本"，没禁止改 skill 目录 | SKILL.md 禁止事项第 4 条：禁止修改 skill 目录任何 `.py`/`.md`，只能按对照表处置或报告 |
+| 2D 系统方案页镜头倒立（客户一眼看出"镜头反了"） | 产品图镜头按"原图前端朝左"统一旋转 270°，但定焦镜头图实际前端朝右；图片朝向无法从文件名/宽高比判断，登记表换图即失效 | 生成器一律改 `ppt_scene.lens_vec()` 矢量绘制，镜片端由几何写死朝下；删除 `lens_pic()` 与 PIL 依赖；测试锁死"不得再出现产品图镜头路径"（v1.19.1） |
+| 2D 硬件选型页换工作区就变旧样式（黄块相机/黑块镜头） | 该页从工作区母版 pptx 复制，示意图是母版内嵌形状，代码只替换文字/图片；改 skill 不影响，换模板必复现 | `_fill_hardware_page()` 先清空母版左侧示意图区，再用 `Scene` 重绘；测试锁死"必须 Scene 重绘 + 删除母版形状"（v1.19.2） |

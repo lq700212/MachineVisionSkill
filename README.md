@@ -72,8 +72,8 @@ mklink /J "C:\Users\Administrator\.agents\skills" "C:\Users\Administrator\.confi
 
 | Skill 目录 | DSH 调用名 | 说明 | 使用文档 |
 |-------|------|------|----------|
-| [视觉硬件选型](视觉硬件选型/) | `vision-hardware-selection` | 机器视觉选型专家：相机/镜头/光源选型计算、方案 PPT 生成、官网产品图自动获取；光源只认官网库且型号可查证，口径歧义硬阻断，接口带宽/快门/景深/MTF/频闪纳入硬核验，`--check-config`/`--dry-run` 先自检再生成，示意图尺寸标注走内置 `ppt_diagram` 模块 + C8 对齐机检（工作距离固定从镜头前端面起算），验收 FAIL 自动隔离；2D/3D 客户版 12 页整册生成器（`two_d_ppt`/`three_d_ppt`，selection 缺失自动补选型，机检 FAIL 退出码 1），3D 点云图三级回退（实拍→缺省素材→占位，缺省图标“同型号典型成像”）；另含 3D 视觉引导独立分支（点云相机/6D 位姿、RSS 误差预算、ETH/EIH 标定、换型、客户交付版方案，精度口径未声明直接 exit 2） | [SKILL.md](视觉硬件选型/SKILL.md) |
-| [视觉选型测试](视觉选型测试/) | `vision-selection-test` | 视觉硬件选型专用分层测试套件：smoke/data/doc/core/ppt/workflow 六层，277 条回归 + 注入用例（含行业规范：带宽/快门/景深/MTF/频闪三态、测量精度与公差口径语义、PPT 尺寸标注对齐与画法模块契约、3D 引导选型 FOV/误差预算/置信度排序），按改动选层快跑 | [SKILL.md](视觉选型测试/SKILL.md) |
+| [视觉硬件选型](视觉硬件选型/) | `vision-hardware-selection` | 机器视觉选型专家：相机/镜头/光源选型计算、方案 PPT 生成、官网产品图自动获取；光源只认官网库且型号可查证，口径歧义硬阻断，接口带宽/快门/景深/MTF/频闪纳入硬核验，`--check-config`/`--dry-run` 先自检再生成，示意图尺寸标注走内置 `ppt_diagram` 模块 + C8 对齐机检（工作距离固定从镜头前端面起算），系统方案页与硬件选型页示意图均由共用 `ppt_scene` 元件库代码重绘（相机/矢量镜头/环光/机器人，不依赖工作区母版图形），验收 FAIL 自动隔离；2D/3D 客户版 12 页整册生成器（`two_d_ppt`/`three_d_ppt`，selection 缺失自动补选型，机检 FAIL 退出码 1），3D 点云图三级回退（实拍→缺省素材→占位，缺省图标“同型号典型成像”）；另含 3D 视觉引导独立分支（点云相机/6D 位姿、RSS 误差预算、ETH/EIH 标定、换型、客户交付版方案，精度口径未声明直接 exit 2） | [SKILL.md](视觉硬件选型/SKILL.md) |
+| [视觉选型测试](视觉选型测试/) | `vision-selection-test` | 视觉硬件选型专用分层测试套件：smoke/data/doc/core/ppt/workflow 六层，283 条回归 + 注入用例（含行业规范：带宽/快门/景深/MTF/频闪三态、测量精度与公差口径语义、PPT 尺寸标注对齐与画法模块契约、3D 引导选型 FOV/误差预算/置信度排序），按改动选层快跑 | [SKILL.md](视觉选型测试/SKILL.md) |
 | [git自动提交推送](git自动提交推送/) | `git-auto-commit-push` | 本地工程一键 commit + push：自动读 CHANGELOG 生成 message（含要点提炼），提交前安全检查（可联动仓库卫生体检），现场目录用显式暂存 | [SKILL.md](git自动提交推送/SKILL.md) |
 | [winforms-ui-debug](winforms-ui-debug/) | `winforms-ui-debug` | 跨项目 WinForms 界面像素级调试：harness 指哪打哪直启目标窗体，反射探查 + 截图 + 像素扫描，附矩形枚举/置顶截图脚本 | [SKILL.md](winforms-ui-debug/SKILL.md) |
 | [上位机通讯封装](上位机通讯封装/) | `hmi-comm-wrapper` | 上位机设备通讯范式：PLC/相机/仪表/Modbus 连接管理、心跳重连、UI 解耦 | [SKILL.md](上位机通讯封装/SKILL.md) |

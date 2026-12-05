@@ -53,6 +53,7 @@ from ppt_layout import (Deck, STANDARD_PAGES, toc_items, page_title,  # noqa: E4
                         BLUE_D, BLUE, BLUE_L, BLUE_LL, RED, GRAY, GRAY_L,
                         BLACK, WHITE)
 from ppt_diagram import add_wd_dim, self_check  # noqa: E402
+from ppt_scene import Scene, C  # noqa: E402
 
 SKILL_DIR = os.path.dirname(HERE)
 DEFAULT_COMPANY = "苏州华际光电科技有限公司"
@@ -345,53 +346,53 @@ def build_deck(cfg, sel, ctx, opts):
 
     # ---------- 4 系统方案 ----------
     s = new_slide("system")
-    # 实体坐标变量化：尺寸标注只准引用 shape，禁止手写坐标
-    CAM_BOX_X, CAM_BOX_Y, CAM_BOX_W, CAM_BOX_H = 2.25, 1.40, 1.05, 0.62
-    LENS_BOX_X, LENS_BOX_Y, LENS_BOX_W, LENS_BOX_H = 2.55, 2.02, 0.45, 0.55
-    LIGHT_BOX_X, LIGHT_BOX_Y, LIGHT_BOX_W, LIGHT_BOX_H = 1.85, 2.74, 1.85, 0.28
-    WORK_BOX_X, WORK_BOX_Y, WORK_BOX_W, WORK_BOX_H = 1.55, 4.55, 2.45, 0.28
-    PLAT_BOX_Y = 4.83
+    sc = Scene(deck, s, 0.55, 0.98, 6.05, 5.30)
+    sc.frame()
 
-    deck.box(s, 0.65, 1.15, 5.95, 5.25, fill=WHITE, line=GRAY_L, line_w=0.75)
-    deck.box(s, CAM_BOX_X, CAM_BOX_Y, CAM_BOX_W, CAM_BOX_H,
-             fill=RGBColor(0xFF, 0xC0, 0x00), line=GRAY, line_w=0.75)
-    lens_box = deck.box(s, LENS_BOX_X, LENS_BOX_Y, LENS_BOX_W, LENS_BOX_H,
-                        fill=RGBColor(0x1A, 0x1A, 0x1A), line=None)
-    light_box = deck.box(s, LIGHT_BOX_X, LIGHT_BOX_Y, LIGHT_BOX_W, LIGHT_BOX_H,
-                         fill=RGBColor(0xB0, 0xB0, 0xB0), line=GRAY, line_w=0.75)
-    deck.box(s, LIGHT_BOX_X + (LIGHT_BOX_W - 0.45) / 2, LIGHT_BOX_Y + 0.04,
-             0.45, 0.20, fill=WHITE, line=None)
-    work_box = deck.box(s, WORK_BOX_X, WORK_BOX_Y, WORK_BOX_W, WORK_BOX_H,
-                        fill=RGBColor(0x2E, 0x75, 0xB6), line=None)
-    deck.box(s, 2.55, WORK_BOX_Y, 0.45, WORK_BOX_H, fill=WHITE, line=GRAY,
-             line_w=0.5, shape=MSO_SHAPE.OVAL)
-    deck.box(s, 1.30, PLAT_BOX_Y, 2.95, 0.22, fill=RGBColor(0x8C, 0x8C, 0x8C),
-             line=None)
-    deck.text(s, 1.25, 5.12, 3.1, 0.3,
-              [{"text": "XY 伺服平台 / 工件", "size": 11, "color": GRAY}],
-              align=PP_ALIGN.CENTER)
-    deck.box(s, 4.95, 3.55, 0.42, 1.35, fill=RGBColor(0x40, 0x40, 0x40), line=None)
-    deck.box(s, 4.55, 2.95, 1.55, 0.26, fill=RGBColor(0x40, 0x40, 0x40), line=None)
-    deck.box(s, 4.60, 3.18, 0.28, 0.42, fill=RGBColor(0x40, 0x40, 0x40), line=None)
-    deck.text(s, 4.45, 2.55, 1.75, 0.3,
-              [{"text": "机器人 / 贴片头", "size": 11, "color": GRAY}],
-              align=PP_ALIGN.CENTER)
-    deck.text(s, 3.45, 1.48, 0.9, 0.3,
-              [{"text": "相机", "size": 12, "bold": True, "color": BLACK}])
-    deck.line(s, 3.35, 1.62, 3.05, 1.62, color=GRAY, width=0.75, arrow=True)
-    deck.text(s, 3.15, 2.02, 1.35, 0.3,
-              [{"text": f"{ctx['lens_f']}mm 镜头", "size": 12, "bold": True, "color": BLACK}])
-    deck.line(s, 3.05, 2.17, 3.00, 2.17, color=GRAY, width=0.75, arrow=True)
-    deck.text(s, 3.85, 2.70, 0.9, 0.3,
-              [{"text": "环形光", "size": 12, "bold": True, "color": BLACK}])
-    deck.line(s, 3.75, 2.88, 3.68, 2.88, color=GRAY, width=0.75, arrow=True)
-    deck.text(s, 1.05, 4.12, 0.55, 0.3,
-              [{"text": "工件", "size": 12, "bold": True, "color": BLACK}])
-    deck.line(s, 1.32, 4.28, 1.60, 4.52, color=GRAY, width=0.75, arrow=True)
-    # 工作距离 = 光学件前端面 → 检测面（相机机身高度不计入）
-    add_wd_dim(s, 0.80, f"{ctx['lens_wd']:.0f}mm", lens_box, work_box, color=GRAY)
-    add_wd_dim(s, 1.30, f"{ctx['light_wd']:.0f}mm", light_box, work_box,
-               text_side="right", color=GRAY)
+    AX = 3.35                       # 光轴：相机 / 镜头 / 环形光 / 光锥共用
+
+    # 悬臂支架：立柱在左，横梁伸到相机上方
+    sc.post(0.95, 1.12, 5.25, w=0.15)
+    sc.beam(0.95, 3.95, 1.12, h=0.14)
+    sc.gusset(1.10, 1.26, 0.22, corner="bl")
+    cam = sc.camera(AX, 1.26, w=1.02, h=0.52, kind="2d")
+    # 镜头一律矢量绘制：镜片端由几何写死朝下，不再用产品图（2026-12 反装事故）
+    lens = sc.lens_vec(AX, cam["bottom"] + 0.01, dia=0.44, height=0.62)
+    # 环形光套在镜头前端；通孔必须大于镜头外径，否则灯体压住镜筒
+    light = sc.ring_light(AX, lens["bottom"] - 0.11, w=1.26, h=0.21,
+                          hole=0.50)
+    # 光锥先垫底，实体后画压住半透明填充
+    sc.fov_cone(AX - 0.22, AX + 0.22, 2.30, 4.40,
+                light["bottom"], 4.24,
+                label=f"FOV {ctx['real_fov_w']:.0f}×{ctx['real_fov_h']:.0f}",
+                sub=f"像素当量 {ctx['pixel_mm'] * 1000:.1f} μm",
+                text_cy=(light["bottom"] + 4.24) / 2.0)
+    # 工件 + XY 伺服平台
+    work = sc.box(2.20, 4.24, 2.30, 0.30, fill=C["part"],
+                  line=C["part_edge"], line_w=0.75)
+    sc.box(AX - 0.22, 4.24, 0.44, 0.30, fill=C["white"],
+           line=C["part_edge"], line_w=0.6, shape=MSO_SHAPE.OVAL)
+    sc.text(2.24, 4.27, 0.78, 0.24, "工件", size=9.5, bold=True,
+            color=C["white"])
+    sc.stage(1.85, 4.54, 3.00)
+    sc.text(4.95, 4.62, 1.55, 0.28, "XY 伺服平台", size=9.5, color=C["label"])
+    # 工作距离：镜头前端面 / 光源底面 → 检测面（不从相机顶面起算）
+    add_wd_dim(s, 1.45, f"{ctx['lens_wd']:.0f}mm", lens["front"],
+               work, color=C["label"], text_side="right")
+    # 光源 WD 放右侧，避免两条标注线相距过近、文字互相压线
+    add_wd_dim(s, 4.30, f"{ctx['light_wd']:.0f}mm", light["box"], work,
+               color=C["label"], text_side="right", ext_dir="left")
+    # 引线标注
+    # 标签放横梁下方，避免文字压住横梁（2026-12 目检）
+    sc.leader("工业相机", 1.16, 1.50, cam["left"], 1.54, tw=0.80, size=10)
+    sc.leader(f"{ctx['lens_f']:g}mm 镜头", 3.92, 1.92, AX + 0.23, 2.06,
+              tw=1.15, size=10)
+    sc.leader("环形光", 4.05, 2.44, light["right"], 2.62, tw=0.80, size=10)
+    sc.leader("工件（圆孔）", 4.62, 3.86, 4.48, 4.26,
+              tw=1.15, size=10)
+    sc.text(1.05, 5.52, 5.10, 0.30,
+            "相机固定，PLC 控制 XY 平台移动到拍照位；拍照时工件静止，光源与镜头随相机固定。",
+            size=9, color=C["label"])
     issues = self_check(s)
     if issues:
         raise SystemExit("尺寸标注自检失败: " + "; ".join(issues))
@@ -710,9 +711,55 @@ def build_deck(cfg, sel, ctx, opts):
 def _fill_hardware_page(deck, s, ctx, pic_fit):
     """把母版第 4 页的型号/参数/图片替换成本项目选型结果。
 
-    模板契约：视觉检测方案.pptx 第 4 页的 shape 名与文案（同轴光/远心镜头/
-    228±4mm/80mm 等）是母版固定内容，只做值替换，不重建页面。
+    模板契约：视觉检测方案.pptx 第 4 页只提供**版式框架**（标题、右侧产品图/
+    说明文字、参数表）；左侧示意图区由本函数先清空母版图形、再用 `Scene`
+    重绘。2026-12 事故：示意图（黄块相机/黑块镜头/灰块环光/蓝块物料/尺寸线）
+    全部内嵌在母版 pptx 里，改 skill 代码不影响它，换工作区又跟着模板走，
+    导致同一 skill 在不同项目画风不一致——示意图必须由代码接管。
     """
+    # 清空母版示意图区：标题（top≈0.06）、表格（top≈5.25）、页码/页脚（top≈7.1）
+    # 之外的左侧形状全部删除；右栏产品图/文字在 x≥6.0，不受影响。
+    for sh in list(s.shapes):
+        if sh.has_table or sh.left is None or sh.top is None:
+            continue
+        left_in = Emu(sh.left).inches
+        top_in = Emu(sh.top).inches
+        if left_in < 6.0 and 0.90 < top_in < 5.20:
+            sh._element.getparent().remove(sh._element)
+
+    # ---- 左侧示意图：与 2D 系统方案页同一套 Scene 元件 ----
+    sc = Scene(deck, s, 0.55, 1.00, 5.00, 4.00)
+    AX = 3.05                       # 光轴：相机 / 镜头 / 环形光 / 光锥共用
+    cam = sc.camera(AX, 1.20, w=1.06, h=0.52, kind="2d")
+    lens = sc.lens_vec(AX, cam["bottom"] + 0.01, dia=0.44, height=0.62)
+    light = sc.ring_light(AX, lens["bottom"] - 0.09, w=1.18, h=0.21,
+                          hole=0.50)
+    # 光锥先垫底，实体后画压住半透明填充；下口与工件同宽，避免"光锥戳在工件中间"
+    sc.fov_cone(AX - 0.23, AX + 0.23, AX - 1.00, AX + 1.00,
+                light["bottom"], 4.08,
+                label=f"FOV {ctx['real_fov_w']:.0f}×{ctx['real_fov_h']:.0f}",
+                sub=f"像素当量 {ctx['pixel_mm'] * 1000:.1f} μm",
+                text_cy=(light["bottom"] + 4.08) / 2.0)
+    work = sc.box(2.05, 4.08, 2.00, 0.28, fill=C["part"],
+                  line=C["part_edge"], line_w=0.75)
+    sc.box(AX - 0.20, 4.08, 0.40, 0.28, fill=C["white"],
+           line=C["part_edge"], line_w=0.6, shape=MSO_SHAPE.OVAL)
+    sc.stage(1.90, 4.36, 2.30, leg_h=0.18)
+    # 两条 WD 都在左侧：文字中心错开，避免相近高度互相压字
+    add_wd_dim(s, 1.05, f"{ctx['lens_wd']:.0f}mm", lens["front"], work,
+               color=C["label"], text_side="right", text_cy=3.02, box_w=0.74)
+    add_wd_dim(s, 1.50, f"{ctx['light_wd']:.0f}mm", light["box"], work,
+               color=C["label"], text_side="right", ext_dir="left",
+               text_cy=3.62, box_w=0.74)
+    sc.leader("工业相机", 4.15, 1.28, cam["right"], 1.42, tw=0.95, size=10)
+    sc.leader(f"{ctx['lens_f']:g}mm 镜头", 4.15, 1.92, AX + 0.23, 2.06,
+              tw=1.10, size=10)
+    sc.leader("环形光", 4.15, 2.50, light["right"], 2.62, tw=0.85, size=10)
+    sc.leader("物料", 4.25, 3.95, 4.05, 4.14, tw=0.70, size=10)
+    issues = self_check(s)
+    if issues:
+        raise SystemExit("尺寸标注自检失败: " + "; ".join(issues))
+
     for sh in s.shapes:
         if sh.has_text_frame:
             txt = sh.text_frame.text.strip()

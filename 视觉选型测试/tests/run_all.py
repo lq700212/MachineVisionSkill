@@ -40,7 +40,7 @@ LAYERS = {
     'core': ['test_selection_core.py', 'test_text_entry.py',
              'test_channel3.py', 'test_image_fetch.py',
              'test_industry_compliance.py', 'test_3d_selection.py'],
-    'ppt': ['test_ppt_quality_contract.py'],
+    'ppt': ['test_ppt_quality_contract.py', 'test_ppt_scene_contract.py'],
     'workflow': ['test_workflow_contract.py', 'test_ppt_pipeline.py'],
 }
 ALL_LAYERS = list(LAYERS)

@@ -48,6 +48,7 @@ from ppt_layout import (Deck, STANDARD_PAGES, toc_items, page_title,  # noqa: E4
                         BLUE_D, BLUE, BLUE_L, BLUE_LL,
                         RED, RED_L, GREEN, GRAY, GRAY_L, BLACK, WHITE)
 from ppt_diagram import add_wd_dim, self_check  # noqa: E402
+from ppt_scene import Scene, C  # noqa: E402
 from three_d_selector import ThreeDCameraSelector  # noqa: E402
 
 SKILL_DIR = os.path.dirname(HERE)
@@ -312,69 +313,71 @@ def build_deck(cfg, sel, hw, opts):
 
     # ---------- 4 系统方案 ----------
     s = new_slide("system")
-    deck.box(s, 0.55, 0.98, 6.55, 5.60, fill=WHITE, line=GRAY_L, line_w=0.75)
+    sc = Scene(deck, s, 0.55, 0.98, 6.55, 5.30)
+    sc.frame()
+
+    AX = 3.30                       # 光轴：相机 / 光锥 / 产品共用
+    FOV_TXT = f"FOV {fov['width']:.0f}×{fov['height']:.0f}"
+    PITCH_TXT = f"点距 {pitch:.3f} mm"
     if install == "ETH":
-        # 固定支架：立柱 + 横梁 + 相机 + 光窗 + 传送带 + 机器人
-        post_x, post_y, post_w, post_h = 4.42, 1.22, 0.14, 3.55
-        beam_x, beam_y, beam_w, beam_h = 2.62, 1.22, 1.94, 0.13
-        cam_x, cam_y, cam_w, cam_h = 2.78, 1.35, 1.20, 0.60
-        win_x, win_y, win_w, win_h = 3.05, 1.95, 0.66, 0.20
-        deck.box(s, post_x, post_y, post_w, post_h,
-                 fill=RGBColor(0x8C, 0x8C, 0x8C), line=None)
-        deck.box(s, beam_x, beam_y, beam_w, beam_h,
-                 fill=RGBColor(0x8C, 0x8C, 0x8C), line=None)
-        deck.text(s, 4.62, 1.28, 1.10, 0.3,
-                  [{"text": "支架", "size": 11, "bold": True, "color": BLACK}])
         mount_label = "ETH 固定支架"
+        # 固定悬臂支架：立柱在左、横臂伸到相机上方；相机垂直向下
+        # 光锥先画，后画的实体才能压住半透明填充（否则产品整块被染蓝）
+        sc.fov_cone(AX - 0.30, AX + 0.30, 2.55, 4.15, 2.16, 4.36,
+                    label=FOV_TXT, sub=PITCH_TXT, text_cy=3.42)
+        sc.post(0.86, 1.44, 5.24, w=0.15)
+        sc.beam(0.86, 3.95, 1.30, h=0.14)
+        sc.gusset(1.00, 1.44, 0.20, corner="bl")
+        cam = sc.camera(AX, 1.44, w=1.16, h=0.57, kind="3d")
+        win = sc.camera_window(AX, cam["bottom"] - 0.02, w=0.60, h=0.16)
+        sc.conveyor(1.20, 4.70, 4.00)
+        part_box = sc.box(2.45, 4.36, 1.80, 0.34, fill=C["part"],
+                          line=C["part_edge"], line_w=0.75)
+        sc.text(2.45, 4.40, 1.80, 0.26, f"产品 {part_w:.0f}×{part_h:.0f}",
+                size=9.5, bold=True, color=C["white"], align=PP_ALIGN.CENTER)
+        sc.robot(5.55, 5.30, scale=0.82)
+        # 标注：WD 从光窗底面到产品上表面（物理定义，不由相机顶面起算）
+        add_wd_dim(s, 1.58, f"{wd:.0f}mm", win, part_box,
+                   color=C["label"], text_side="right")
+        sc.leader("3D 相机", 1.30, 1.62, cam["left"], 1.66, tw=0.80, size=10)
+        sc.leader("光窗（投影+成像）", 4.05, 1.92, AX + 0.30, 2.02,
+                  tw=1.55, size=9)
+        # 支架不再单独标注：横梁贴画框顶，任何文字的框都会压梁（2026-12 目检）
+        sc.leader("机器人 + 夹爪", 4.90, 2.58, 5.55, 3.48, tw=1.35, size=10)
+        sc.text(1.28, 5.55, 5.20, 0.28,
+                "相机固定于支架，传送带挡停后静止拍照；机器人从上方抓取。",
+                size=9, color=C["label"])
     else:
-        # EIH：机器人立柱 + 横臂，相机挂在末端
-        post_x, post_y, post_w, post_h = 4.55, 2.10, 0.16, 2.60
-        beam_x, beam_y, beam_w, beam_h = 3.05, 2.10, 1.55, 0.16
-        cam_x, cam_y, cam_w, cam_h = 2.75, 2.26, 0.66, 0.52
-        win_x, win_y, win_w, win_h = 2.85, 2.78, 0.46, 0.14
-        deck.box(s, post_x, post_y, post_w, post_h,
-                 fill=RGBColor(0x40, 0x40, 0x40), line=None)
-        deck.box(s, beam_x, beam_y, beam_w, beam_h,
-                 fill=RGBColor(0x40, 0x40, 0x40), line=None)
-        deck.text(s, 4.80, 2.02, 1.40, 0.3,
-                  [{"text": "机器人（EIH）", "size": 10, "bold": True, "color": BLACK}])
         mount_label = "EIH 机器人末端"
-
-    cam_box = deck.box(s, cam_x, cam_y, cam_w, cam_h,
-                       fill=RGBColor(0x33, 0x33, 0x33), line=GRAY, line_w=0.75)
-    win_box = deck.box(s, win_x, win_y, win_w, win_h,
-                       fill=RGBColor(0x0D, 0x0D, 0x0D), line=None)
-    box_part_x, box_part_y, box_part_w = 2.15, 4.62, 1.80
-    conv_x, conv_y, conv_w, conv_h = 1.30, 4.86, 3.55, 0.20
-    deck.line(s, win_x, win_y + win_h, box_part_x, box_part_y,
-              color=BLUE, width=1.0, dash=MSO_LINE_DASH_STYLE.DASH)
-    deck.line(s, win_x + win_w, win_y + win_h, box_part_x + box_part_w, box_part_y,
-              color=BLUE, width=1.0, dash=MSO_LINE_DASH_STYLE.DASH)
-    part_box = deck.box(s, box_part_x, box_part_y, box_part_w, 0.30,
-                        fill=BLUE, line=None)
-    deck.text(s, box_part_x, box_part_y + 0.04, box_part_w, 0.24,
-              [{"text": f"产品 {part_w:.0f}×{part_h:.0f}", "size": 9.5,
-                "bold": True, "color": WHITE}], align=PP_ALIGN.CENTER)
-    deck.box(s, conv_x, conv_y, conv_w, conv_h,
-             fill=RGBColor(0x8C, 0x8C, 0x8C), line=None)
-
-    deck.text(s, 1.35, 1.30, 1.15, 0.3,
-              [{"text": "3D 相机", "size": 11, "bold": True, "color": BLACK}])
-    deck.line(s, 2.48, 1.45, cam_x - 0.02, cam_y + 0.20,
-              color=GRAY, width=0.75, arrow=True)
-    deck.text(s, win_x + win_w + 0.28, win_y + 0.02, 1.55, 0.28,
-              [{"text": "光窗（投影+成像）", "size": 8.5, "color": GRAY}])
-    deck.line(s, win_x + win_w + 0.26, win_y + 0.10, win_x + win_w + 0.02, win_y + 0.10,
-              color=GRAY, width=0.6, arrow=True)
-    deck.text(s, 1.30, 5.12, 1.90, 0.28,
-              [{"text": "传送带（挡停静止）", "size": 9, "color": GRAY}])
-    deck.text(s, 2.72, 3.18, 1.60, 0.28,
-              [{"text": f"FOV {fov['width']:.0f}×{fov['height']:.0f}",
-                "size": 10, "bold": True, "color": BLUE}])
-    deck.text(s, 2.72, 3.44, 1.60, 0.28,
-              [{"text": f"点距 {pitch:.3f} mm", "size": 9, "color": BLUE}])
-    add_wd_dim(s, 1.48, f"{wd:.0f}mm", win_box, part_box,
-               color=GRAY, box_w=0.74, text_gap=0.06)
+        # EIH：相机挂在机器人腕部下方，随机器人运动；机器人底座在右
+        CAM_W, CAM_H = 0.86, 0.44
+        rb = sc.robot(5.55, 5.46, scale=1.30, gripper=False)
+        cam = sc.camera(rb["wrist"][0], rb["wrist"][1] + 0.07,
+                        w=CAM_W, h=CAM_H, kind="3d")
+        win = sc.camera_window(cam["cx"], cam["bottom"] - 0.02,
+                               w=0.60, h=0.16)
+        # 光锥从光窗底面到产品上表面（锥顶=光窗底边）
+        sc.fov_cone(cam["cx"] - 0.30, cam["cx"] + 0.30, 2.55, 4.15,
+                    cam["bottom"] + 0.14, 4.56)
+        sc.conveyor(1.20, 4.90, 4.00)
+        part_box = sc.box(2.45, 4.56, 1.80, 0.34, fill=C["part"],
+                          line=C["part_edge"], line_w=0.75)
+        sc.text(2.45, 4.60, 1.80, 0.26, f"产品 {part_w:.0f}×{part_h:.0f}",
+                size=9.5, bold=True, color=C["white"], align=PP_ALIGN.CENTER)
+        add_wd_dim(s, 1.80, f"{wd:.0f}mm", win, part_box,
+                   color=C["label"], text_side="right", ext_dir=None)
+        # EIH 的光锥短，标注放左侧引出，避免白底压住相机窗口
+        sc.leader(FOV_TXT, 1.15, 3.40, 3.05, 4.30, tw=1.45, size=10.5,
+                  bold=True, color=C["part"])
+        sc.text(1.15, 3.68, 1.50, 0.24, PITCH_TXT, size=9, color=C["part"])
+        sc.leader("相机（随机器人末端）", 1.20, 3.02, cam["left"], 3.40,
+                  tw=1.70, size=9.5)
+        sc.leader("机器人（EIH）", 4.72, 2.28, 6.00, 3.40, tw=1.35, size=10)
+        sc.text(1.30, 5.54, 2.20, 0.26, "传送带（挡停静止）",
+                size=9, color=C["label"])
+        sc.text(1.28, 5.80, 5.30, 0.28,
+                "相机随机器人末端运动；标定后直接输出机器人坐标系下的 6D 位姿。",
+                size=9, color=C["label"])
     issues = self_check(s)
     if issues:
         raise SystemExit("尺寸标注自检失败: " + "; ".join(issues))
@@ -450,34 +453,39 @@ def build_deck(cfg, sel, hw, opts):
 
     # ---------- 6 硬件选型 ----------
     s = new_slide("hardware")
-    deck.box(s, 0.55, 0.98, 5.35, 5.55, fill=WHITE, line=GRAY_L, line_w=0.75)
-    cam6 = deck.box(s, 2.05, 1.45, 1.55, 0.80,
-                    fill=RGBColor(0x33, 0x33, 0x33), line=GRAY, line_w=0.75)
-    win6 = deck.box(s, 2.38, 2.25, 0.90, 0.20,
-                    fill=RGBColor(0x0D, 0x0D, 0x0D), line=None)
-    part6 = deck.box(s, 1.60, 5.30, 2.45, 0.28, fill=BLUE, line=None)
-    deck.box(s, 1.15, 5.58, 3.35, 0.18,
-             fill=RGBColor(0x8C, 0x8C, 0x8C), line=None)
-    deck.line(s, 2.38, 2.45, 1.60, 5.30,
-              color=BLUE, width=1.0, dash=MSO_LINE_DASH_STYLE.DASH)
-    deck.line(s, 3.28, 2.45, 4.05, 5.30,
-              color=BLUE, width=1.0, dash=MSO_LINE_DASH_STYLE.DASH)
-    deck.text(s, 3.80, 1.58, 1.60, 0.30,
-              [{"text": "3D 相机", "size": 11, "bold": True, "color": BLACK}])
-    deck.line(s, 3.76, 1.72, 3.62, 1.72, color=GRAY, width=0.75, arrow=True)
-    deck.text(s, 3.80, 2.30, 1.95, 0.30,
-              [{"text": "光窗（WD 起算面）", "size": 8.5, "color": GRAY}])
-    deck.line(s, 3.76, 2.40, 3.32, 2.38, color=GRAY, width=0.6, arrow=True)
-    deck.text(s, 1.30, 5.82, 3.10, 0.28,
-              [{"text": "传送带（挡停静止）", "size": 9, "color": GRAY}])
-    add_wd_dim(s, 1.30, f"{wd:.0f}mm", win6, part6,
-               color=GRAY, box_w=0.74, text_gap=0.06)
+    sc6 = Scene(deck, s, 0.55, 0.98, 5.35, 5.55)
+    sc6.frame()
+    AX6 = 2.82                      # 光轴：相机 / 光窗 / 光锥 / 产品共用
+    CAM_TOP, CAM_H = 1.36, 0.62
+    CAM_BOTTOM = CAM_TOP + CAM_H
+    WIN_TOP, WIN_H = CAM_BOTTOM - 0.02, 0.17
+    WIN_BOTTOM = WIN_TOP + WIN_H
+    PART_TOP, PART_H = 5.18, 0.30
+    # 光锥先画，实体后画压住半透明填充（否则产品整块被染蓝）
+    sc6.fov_cone(AX6 - 0.34, AX6 + 0.34, 1.55, 4.10,
+                 WIN_BOTTOM, PART_TOP)
+    cam6 = sc6.camera(AX6, CAM_TOP, w=1.30, h=CAM_H, kind="3d")
+    win6 = sc6.camera_window(AX6, WIN_TOP, w=0.68, h=WIN_H)
+    sc6.conveyor(1.08, 5.48, 3.55, leg_h=0.18)
+    part6 = sc6.box(1.55, PART_TOP, 2.55, PART_H, fill=C["part"],
+                    line=C["part_edge"], line_w=0.75)
+    sc6.text(1.60, PART_TOP + 0.03, 1.10, 0.24, "产品", size=9,
+             bold=True, color=C["white"])
+    # 标注：WD 从光窗底面到产品上表面（物理定义，不由相机顶面起算）
+    add_wd_dim(s, 1.38, f"{wd:.0f}mm", win6, part6,
+               color=C["label"], text_side="left", box_w=0.72,
+               ext_dir=None)
+    sc6.leader("3D 相机", 3.70, 1.44, cam6["right"], 1.52, tw=0.90, size=10)
+    sc6.leader("光窗（WD 起算面）", 3.45, 1.98, AX6 + 0.34, 2.06,
+               tw=1.90, size=9)
+    sc6.text(4.78, 5.70, 1.05, 0.24, "传送带（挡停静止）", size=8,
+             color=C["label"])
     issues = self_check(s)
     if issues:
         raise SystemExit("尺寸标注自检失败: " + "; ".join(issues))
-    deck.text(s, 0.55, 6.16, 5.35, 0.30,
+    deck.text(s, 0.55, 6.27, 5.35, 0.24,
               [{"text": f"{install_desc}，工作距离从光窗到产品上表面",
-                "size": 9, "color": GRAY}], align=PP_ALIGN.CENTER)
+                "size": 8.5, "color": GRAY}], align=PP_ALIGN.CENTER)
 
     deck.text(s, 6.20, 1.00, 6.40, 0.30,
               [{"text": "推荐型号", "size": 11, "bold": True, "color": BLUE}])

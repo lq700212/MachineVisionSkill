@@ -518,6 +518,29 @@ def _discover_in_dir(search_dir, prefer):
 
 
 # ==================== 收尾：机检 + 预览（2D / 3D 共用） ====================
+def _child_env():
+    """子进程统一按 UTF-8 输出。
+
+    Windows 控制台默认 GBK，父进程按 UTF-8 解码会得到替换字符，再 print 到
+    GBK 控制台直接 UnicodeEncodeError（2026-12 实测，机检被环境卡死）。
+    """
+    env = dict(os.environ)
+    env["PYTHONIOENCODING"] = "utf-8"
+    env["PYTHONUTF8"] = "1"
+    return env
+
+
+def _print_safe(text):
+    """打印子进程输出：控制台编码不支持时降级，不让收尾环节崩。"""
+    if not text:
+        return
+    try:
+        print(text)
+    except UnicodeEncodeError:
+        enc = sys.stdout.encoding or "utf-8"
+        print(text.encode(enc, "replace").decode(enc, "replace"))
+
+
 def run_quality_check(pptx_path, selection=None):
     """调用 check_ppt_quality.py 做规则自查；返回是否通过（FAIL=0）。
 
@@ -531,10 +554,10 @@ def run_quality_check(pptx_path, selection=None):
     if selection and os.path.exists(selection):
         cmd += ["--selection", selection]
     r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8",
-                       errors="replace")
-    print(r.stdout.strip())
+                       errors="replace", env=_child_env())
+    _print_safe(r.stdout.strip())
     if r.stderr.strip():
-        print(r.stderr.strip())
+        _print_safe(r.stderr.strip())
     return r.returncode == 0
 
 
@@ -555,6 +578,6 @@ def export_preview(pptx_path, outdir, width=1600):
     r = subprocess.run([sys.executable, script, pptx_path,
                         "--outdir", outdir, "--width", str(width)],
                        capture_output=True, text=True, encoding="utf-8",
-                       errors="replace")
-    print(r.stdout.strip() or r.stderr.strip())
+                       errors="replace", env=_child_env())
+    _print_safe(r.stdout.strip() or r.stderr.strip())
     return r.returncode == 0
