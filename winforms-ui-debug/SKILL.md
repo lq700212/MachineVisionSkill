@@ -466,6 +466,12 @@ python scripts/Get-WindowShot.py --exe "<bin>\<主exe>" --click <X> <Y> --out sh
 ### Sunny UILabel 缺省 AutoSize=false（同上，顶栏 9 列案）
 - 原生 Label 缺省 true，Sunny 反直觉缺省 false：Fill 的项目名只报 0 首选宽，AutoSize 列被压成固定前缀宽、内容看不见。
 - 排查先 dump 各控件 `AutoSize` 属性值；AutoSize 列的填充子必须显式开。
+### Sunny DPIScale 字体缩放后手工测宽布局必须同一时点同口径（AgingTestSystem 2.3.0，顶栏权限段两行叠字）
+- 现象：主窗顶栏在 125% DPI 下“当前操作权限: 操作员”被挤成“操作/员”两行叠字，“烧屏测试”变窄。
+- 根因：`Program.Main` 的 `Sunny.UI.UIStyles.DPIScale = true` 会让 UIForm 在显示阶段把控件字体按 DPI 缩小（顶栏 9pt→7.2pt @120DPI）；`LayoutHeaderColumns()` 按缩小后字体的 `GetPreferredSize` 重算列宽（145/157/103/58），但构造期 `lblProjectPrefix.Width = PreferredWidth` / `lblPermissionPrefix.Width = PreferredWidth` 写死的是缩小前 9pt 口径（82/113px），Dock=Left 前缀占掉大半列，Fill 的“操作员”只剩 32px（需 44px）→ 换行。
+- 修法：删掉构造期 `PreferredWidth` 定宽；前缀标签宽与列宽在同一个 `LayoutHeaderColumns()` 里用同一次 `GetPreferredSize` 一起落，`OnShown` 兜底再调一次（幂等）。
+- 验证要点：harness 必须同时设 `Sunny.UI.UIStyles.DPIScale = true` + 带 PerMonitorV2 manifest（否则字体不缩，复现不出来）；量 `Fill 宽 ≥ GetPreferredSize.Width`，并 PrintWindow 截图目检。修复后 125% 下前缀 65/89、项目名区 65≥57（余 8）、角色区 56≥44（余 12）。
+- 教训：凡是“按字宽动态定宽”的布局，测量口径必须和最终字体同一时点；构造期/显示前算的宽度在 Sunny DPIScale 缩字体后全部作废。
 ### 标准排查流程（布局错位类）
 1. 跑 `Get-ControlTree`（必要时 `--click` 让条件显示容器先出现），拿全部矩形；
 2. 对照判据找异常：Fill 底边==父底边？控件矩形超出父容器？与兄弟控件矩形重叠？

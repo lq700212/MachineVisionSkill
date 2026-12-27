@@ -3,6 +3,35 @@
 > 用于 git 提交时快速确认**本次改动了哪些 skill、各改了什么**。
 > 记录按时间倒序排列（新版本在上）。各 skill 的详细历史见其目录下 `CHANGELOG.md`。
 
+## 2026-12-27（本次·winforms-ui-debug 血泪60 Sunny DPIScale 字体缩放后手工测宽口径）
+
+### 改动范围
+
+1. **winforms-ui-debug**（文档补充）：SKILL.md 新增血泪第 60 条（AgingTestSystem 2.3.0 实锤）——
+   - **现象**：主窗顶栏在 125% DPI 下"当前操作权限: 操作员"被挤成"操作/员"两行叠字，"烧屏测试"变窄；
+   - **根因**：`Program.Main` 的 `Sunny.UI.UIStyles.DPIScale = true` 让 UIForm 显示阶段把控件字体
+     按 DPI 缩小（顶栏 9pt→7.2pt @120DPI）；`LayoutHeaderColumns()` 按缩小后字体 `GetPreferredSize`
+     重算列宽（145/157/103/58），但构造期 `lblProjectPrefix.Width` / `lblPermissionPrefix.Width`
+     写死的是缩小前 9pt 口径（82/113px），Dock=Left 前缀占掉大半列，Fill 的"操作员"只剩
+     32px（需 44px）→ 换行；
+   - **修法**：删掉构造期 `PreferredWidth` 定宽；前缀宽与列宽在同一个 `LayoutHeaderColumns()` 里
+     用同一次 `GetPreferredSize` 一起落，`OnShown` 幂等兜底再调一次；
+   - **验证要点**：harness 必须同时设 `Sunny.UI.UIStyles.DPIScale = true` + PerMonitorV2 manifest
+     （否则字体不缩、复现不出来）；量 `Fill 宽 ≥ GetPreferredSize.Width` 并 PrintWindow 截图目检
+     （修复后 125% 下前缀 65/89、项目名区 65≥57、角色区 56≥44）。
+
+### 验证结论
+
+- 本次为文档补充（无脚本改动），数据来自 AgingTestSystem 2.3.0 实测修复与 harness 复测。
+- **README 更新判断**：无需更新（README 对 winforms-ui-debug 的描述未提血泪条数，本次仅增补坑位案例，能力边界无变化）。
+- **README 卫生核验**：`check_readme.py .` 见提交前结果。
+
+### 建议 commit message
+
+```
+docs(winforms-ui-debug): 血泪60 Sunny DPIScale 字体缩放后手工测宽布局口径（AgingTestSystem 2.3.0 顶栏权限段两行叠字）
+```
+
 ## 2026-12-05（本次·视觉硬件选型 v1.19.2 2D 硬件页示意图改由 skill 重绘）
 
 ### 改动范围
